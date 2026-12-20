@@ -13,7 +13,7 @@ nullaway = "0.14.4"
 nullmarked = "1.0.0"
 spotless = "8.12.0"
 spring-boot = "4.2.1"
-springdoc = "3.2.1"
+springdoc = "3.3.0"
 
 [plugins]
 changelog = { id = "org.jetbrains.changelog", version.ref = "changelog" }
