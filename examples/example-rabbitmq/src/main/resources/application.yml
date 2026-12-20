@@ -1,0 +1,13 @@
+spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: user
+    password: user
+    listener:
+      simple:
+        retry:
+          enabled: true
+          # Retries come on top of the first delivery, so a message is tried 3 times.
+          max-retries: 2
+          initial-interval: 200ms

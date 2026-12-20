@@ -1,0 +1,48 @@
+[versions]
+errorprone = "2.54.0"
+errorprone-plugin = "5.2.0"
+idea-ext = "1.4.1"
+jsenml-api = "0.1.0"
+jsenml-gson = "0.1.0"
+jsenml-jackson = "0.1.0"
+junit = "6.1.3"
+kotlin = "2.5.0"
+kover = "0.9.11"
+nullaway = "0.14.4"
+nullmarked = "1.0.0"
+spotless = "8.12.0"
+spring-boot = "4.2.1"
+springdoc = "3.2.1"
+
+[plugins]
+errorprone = { id = "net.ltgt.errorprone", version.ref = "errorprone-plugin" }
+idea-ext = { id = "org.jetbrains.gradle.plugin.idea-ext", version.ref = "idea-ext" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+nullmarked = { id = "io.github.malczuuu.nullmarked", version.ref = "nullmarked" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+
+[libraries]
+jsenml-api = { module = "io.github.jsenml:jsenml-api", version.ref = "jsenml-api" }
+jsenml-json-gson = { module = "io.github.jsenml:jsenml-json-gson", version.ref = "jsenml-gson" }
+jsenml-json-jackson = { module = "io.github.jsenml:jsenml-json-jackson", version.ref = "jsenml-jackson" }
+jsenml-cbor-jackson = { module = "io.github.jsenml:jsenml-cbor-jackson", version.ref = "jsenml-jackson" }
+errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }
+nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
+
+# spring-boot modules
+spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot" }
+spring-boot-autoconfigure-processor = { module = "org.springframework.boot:spring-boot-autoconfigure-processor", version.ref = "spring-boot" }
+spring-boot-configuration-processor = { module = "org.springframework.boot:spring-boot-configuration-processor", version.ref = "spring-boot" }
+spring-boot-gson = { module = "org.springframework.boot:spring-boot-gson", version.ref = "spring-boot" }
+spring-boot-http-converter = { module = "org.springframework.boot:spring-boot-http-converter", version.ref = "spring-boot" }
+spring-boot-jackson = { module = "org.springframework.boot:spring-boot-jackson", version.ref = "spring-boot" }
+spring-boot-restclient-test = { module = "org.springframework.boot:spring-boot-restclient-test", version.ref = "spring-boot" }
+spring-boot-starter-jackson = { module = "org.springframework.boot:spring-boot-starter-jackson", version.ref = "spring-boot" }
+spring-boot-starter-webflux-test = { module = "org.springframework.boot:spring-boot-starter-webflux-test", version.ref = "spring-boot" }
+spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test", version.ref = "spring-boot" }
+
+# springdoc modules
+springdoc-openapi-starter-common = { module = "org.springdoc:springdoc-openapi-starter-common", version.ref = "springdoc" }
+springdoc-openapi-starter-webmvc-api = { module = "org.springdoc:springdoc-openapi-starter-webmvc-api", version.ref = "springdoc" }

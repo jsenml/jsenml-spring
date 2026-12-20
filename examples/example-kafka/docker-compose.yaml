@@ -1,0 +1,52 @@
+name: example-kafka
+
+services:
+
+  kafka:
+    image: apache/kafka:4.3.1
+    ports:
+      - "127.0.0.1:9092:9092"
+    environment:
+      CLUSTER_ID: 0
+      KAFKA_NODE_ID: 0
+      KAFKA_PROCESS_ROLES: controller,broker
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 0@kafka:49092
+      KAFKA_LISTENERS: EXTERNAL://:9092,INTERNAL://:29092,CONTROLLER://:49092
+      KAFKA_ADVERTISED_LISTENERS: EXTERNAL://localhost:9092,INTERNAL://kafka:29092,CONTROLLER://kafka:49092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    volumes:
+      - kafka_data:/var/lib/kafka/data:rw
+    networks:
+      - example-kafka
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  kafka-init-job:
+    image: apache/kafka:4.3.1
+    entrypoint: /bin/bash
+    command: |
+      -c "
+        /opt/kafka/bin/kafka-topics.sh --create --if-not-exists --topic measurements --replication-factor=1 --partitions=3 --bootstrap-server kafka:29092
+        /opt/kafka/bin/kafka-topics.sh --create --if-not-exists --topic measurements.DLT --replication-factor=1 --partitions=3 --bootstrap-server kafka:29092
+      "
+    networks:
+      - example-kafka
+    depends_on:
+      kafka:
+        condition: service_healthy
+    restart: "no"
+
+networks:
+  example-kafka:
+
+volumes:
+  kafka_data:

@@ -1,0 +1,23 @@
+#!/bin/bash
+
+###############################################################################
+#
+#   An utility script to checking which Java version compiled each submodule
+#   of this project.
+#
+###############################################################################
+
+echo "===================================================="
+echo "Verifying Java version for classes within JAR files."
+echo ""
+echo "  jsenml-spring-boot-autoconfigure must be 61 (Java 17)"
+echo ""
+echo "Note that JAR files must exist (./gradlew build)."
+echo ""
+
+echo "===== jsenml-spring-boot-autoconfigure ===="
+javap \
+    -verbose \
+    -classpath jsenml-spring-boot-autoconfigure/build/libs/jsenml-spring-boot-autoconfigure-*-SNAPSHOT.jar \
+    io.github.jsenml.spring.boot.autoconfigure.SenmlProperties \
+    | grep "major version"
