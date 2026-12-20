@@ -12,11 +12,6 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
-        // jsenml-spring is consumed from the local Maven repository: run `./gradlew publishToMavenLocal` in the
-        // parent directory first.
-        mavenLocal {
-            content { includeGroup("io.github.jsenml") }
-        }
         mavenCentral()
     }
 }

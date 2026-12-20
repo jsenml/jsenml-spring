@@ -14,7 +14,7 @@ kotlin {
 
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
-    implementation("io.github.jsenml:jsenml-spring-boot-starter:1.0.0-SNAPSHOT")
+    implementation("io.github.jsenml:jsenml-spring-boot-starter:0.1.0")
     implementation("io.github.jsenml:jsenml-cbor-jackson:0.1.0")
 
     implementation("org.springframework.boot:spring-boot-starter-kafka")
