@@ -10,15 +10,13 @@ on:
     branches:
       - "main"
       - "release/**"
-  schedule:
-    - cron: "0 3 * * 0"  # Weekly on Sundays at 3 AM UTC
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # Pull requests, manual and scheduled runs always build. Pushes run only the jobs for the files they change.
+  # Pull requests and manual runs always build. Pushes run only the jobs for the files they change.
   changes:
     name: Changes
     runs-on: ubuntu-latest
