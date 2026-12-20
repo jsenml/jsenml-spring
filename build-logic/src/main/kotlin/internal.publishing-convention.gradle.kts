@@ -25,12 +25,29 @@ publishing {
             pom {
                 name = internalBuild.displayName
                 description = internalBuild.description
+                url = "https://github.com/jsenml/jsenml-spring"
                 inceptionYear = "2026"
                 licenses {
                     license {
                         name = "Apache License, Version 2.0"
                         url = "https://www.apache.org/licenses/LICENSE-2.0"
                     }
+                }
+                developers {
+                    developer {
+                        id = "damianmalczewski"
+                        name = "Damian Malczewski"
+                        url = "https://github.com/damianmalczewski"
+                    }
+                }
+                scm {
+                    connection = "scm:git:https://github.com/jsenml/jsenml-spring.git"
+                    developerConnection = "scm:git:git@github.com:jsenml/jsenml-spring.git"
+                    url = "https://github.com/jsenml/jsenml-spring"
+                }
+                issueManagement {
+                    system = "GitHub Issues"
+                    url = "https://github.com/jsenml/jsenml-spring/issues"
                 }
             }
         }
