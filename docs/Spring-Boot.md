@@ -1,6 +1,6 @@
 # Spring Boot
 
-Spring Boot 4 integration: SenML support in Boot's mappers, SenML media types in HTTP request and response bodies, and
+Spring Boot integration: SenML support in Boot's mappers, SenML media types in HTTP request and response bodies, and
 SenML schemas in springdoc-openapi documents.
 
 ## Starter
@@ -58,9 +58,8 @@ replace it:
 - `SenmlJsonMapperBuilderCustomizer`, `SenmlCborMapperBuilderCustomizer`;
 - `SenmlGsonBuilderCustomizer`.
 
-Boot's Jackson 2 support is deprecated for removal, so it is not autoconfigured. To use the Jackson 2 backends with it,
-register their modules yourself, e.g. `SenmlJsonJacksonModule` from `jsenml-json-jackson2` in a
-`Jackson2ObjectMapperBuilderCustomizer`.
+Boot's Jackson 2 support is deprecated for removal, so it is not autoconfigured. To use Jackson 2 with it, register
+the SenML modules yourself in a `Jackson2ObjectMapperBuilderCustomizer`.
 
 ## Spring MVC and RestClient
 

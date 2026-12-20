@@ -1,12 +1,14 @@
 # `jsenml-spring` - Agent Instructions
 
-Spring Boot integration of JSenML: `jsenml-spring-boot-autoconfigure`, `jsenml-spring-boot-starter` and runnable `examples/`.
+Spring Boot integration of JSenML: `jsenml-spring-boot-autoconfigure`, `jsenml-spring-boot-starter` and runnable
+`examples/`.
 
 ## Design Rules
 
 - Backends (`jsenml-jackson`, `jsenml-gson`) are optional dependencies (`compileOnly`) of the autoconfiguration, each
   part active only when its backend is on the classpath. Never make an autoconfiguration require a specific backend.
-- Examples are not published, are written in Kotlin and may use newer Java APIs.
+- Examples are a separate Gradle build in `examples/` with its own wrapper, no version catalog and no AssertJ. They are
+  not published, are written in Kotlin and may use newer Java APIs.
 - No Java records in public API.
 
 ## Documentation
@@ -22,9 +24,8 @@ Spring Boot integration of JSenML: `jsenml-spring-boot-autoconfigure`, `jsenml-s
 ./gradlew  # default: spotlessApply build (preferred)
 ```
 
-Upstream repositories are resolved from the local Maven repository only: run `./gradlew publishToMavenLocal` in them
-before building this one, also after changing them. Upstream versions are in
-`gradle/libs.versions.toml`.
+Upstream versions are in `gradle/libs.versions.toml`; to build against local changes of an upstream repository, see
+[Development](docs/Development.md).
 
 Let `spotlessApply` handle all formatting - never format manually.
 
