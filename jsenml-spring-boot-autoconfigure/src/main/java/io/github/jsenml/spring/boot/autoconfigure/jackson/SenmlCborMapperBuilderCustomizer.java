@@ -16,6 +16,7 @@
 
 package io.github.jsenml.spring.boot.autoconfigure.jackson;
 
+import io.github.jsenml.SenmlViolation;
 import io.github.jsenml.cbor.jackson.SenmlCborJacksonModule;
 import org.springframework.boot.jackson.autoconfigure.CborMapperBuilderCustomizer;
 import tools.jackson.dataformat.cbor.CBORMapper;
@@ -23,7 +24,7 @@ import tools.jackson.dataformat.cbor.CBORMapper;
 /**
  * Customizes Spring Boot's Jackson {@code CBORMapper} by registering a {@link
  * SenmlCborJacksonModule}, so that SenML packs and records are serialized and deserialized in SenML
- * CBOR representation.
+ * CBOR representation, and a {@link SenmlViolationMixIn} for {@link SenmlViolation}.
  *
  * <p>Spring Boot registers it as a bean, define a bean of this type to replace it.
  */
@@ -33,12 +34,15 @@ public class SenmlCborMapperBuilderCustomizer implements CborMapperBuilderCustom
   public SenmlCborMapperBuilderCustomizer() {}
 
   /**
-   * Registers a {@link SenmlCborJacksonModule} in the CBORMapper.Builder.
+   * Registers a {@link SenmlCborJacksonModule} and a {@link SenmlViolationMixIn} in the
+   * CBORMapper.Builder.
    *
    * @param cborMapperBuilder the builder to customize
    */
   @Override
   public void customize(CBORMapper.Builder cborMapperBuilder) {
-    cborMapperBuilder.addModule(new SenmlCborJacksonModule());
+    cborMapperBuilder
+        .addModule(new SenmlCborJacksonModule())
+        .addMixIn(SenmlViolation.class, SenmlViolationMixIn.class);
   }
 }

@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
+import io.github.jsenml.SenmlViolation;
 import io.github.jsenml.cbor.jackson.SenmlCborJacksonModule;
 import io.github.jsenml.json.jackson.SenmlJsonJacksonModule;
 import io.github.jsenml.spring.boot.autoconfigure.SenmlProperties;
@@ -70,6 +71,18 @@ class SenmlJacksonAutoConfigurationTest {
 
         assertThat(mapper.writeValueAsString(PACK)).isEqualTo(JSON);
         assertThat(mapper.readValue(JSON, SenmlPack.class)).isEqualTo(PACK);
+      });
+    }
+
+    @Test
+    void givenJacksonOnClasspath_whenContextStarts_thenJsonMapperUsesViolationMixIn() {
+      contextRunner.run(context -> {
+        JsonMapper mapper = context.getBean(JsonMapper.class);
+        SenmlViolation violation = SenmlViolation.from(2, "more than one value field");
+        String json = "{\"recordIndex\":2,\"reason\":\"more than one value field\"}";
+
+        assertThat(mapper.writeValueAsString(violation)).isEqualTo(json);
+        assertThat(mapper.readValue(json, SenmlViolation.class)).isEqualTo(violation);
       });
     }
 
@@ -145,6 +158,18 @@ class SenmlJacksonAutoConfigurationTest {
 
         assertThat(HexFormat.of().formatHex(cbor)).isEqualTo(CBOR);
         assertThat(mapper.readValue(cbor, SenmlPack.class)).isEqualTo(PACK);
+      });
+    }
+
+    @Test
+    void givenJacksonCborOnClasspath_whenContextStarts_thenCborMapperUsesViolationMixIn() {
+      contextRunner.run(context -> {
+        CBORMapper mapper = context.getBean(CBORMapper.class);
+        SenmlViolation violation = SenmlViolation.from(2, "more than one value field");
+
+        byte[] cbor = mapper.writeValueAsBytes(violation);
+
+        assertThat(mapper.readValue(cbor, SenmlViolation.class)).isEqualTo(violation);
       });
     }
 

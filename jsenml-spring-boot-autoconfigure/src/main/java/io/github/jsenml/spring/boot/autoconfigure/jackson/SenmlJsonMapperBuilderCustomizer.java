@@ -16,6 +16,7 @@
 
 package io.github.jsenml.spring.boot.autoconfigure.jackson;
 
+import io.github.jsenml.SenmlViolation;
 import io.github.jsenml.json.jackson.SenmlJsonJacksonModule;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import tools.jackson.databind.json.JsonMapper;
@@ -23,7 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Customizes Spring Boot's Jackson {@code JsonMapper} by registering a {@link
  * SenmlJsonJacksonModule}, so that SenML packs and records are serialized and deserialized in SenML
- * JSON representation.
+ * JSON representation, and a {@link SenmlViolationMixIn} for {@link SenmlViolation}.
  *
  * <p>Spring Boot registers it as a bean, define a bean of this type to replace it.
  */
@@ -33,12 +34,15 @@ public class SenmlJsonMapperBuilderCustomizer implements JsonMapperBuilderCustom
   public SenmlJsonMapperBuilderCustomizer() {}
 
   /**
-   * Registers a {@link SenmlJsonJacksonModule} in the JsonMapper.Builder.
+   * Registers a {@link SenmlJsonJacksonModule} and a {@link SenmlViolationMixIn} in the
+   * JsonMapper.Builder.
    *
    * @param jsonMapperBuilder the builder to customize
    */
   @Override
   public void customize(JsonMapper.Builder jsonMapperBuilder) {
-    jsonMapperBuilder.addModule(new SenmlJsonJacksonModule());
+    jsonMapperBuilder
+        .addModule(new SenmlJsonJacksonModule())
+        .addMixIn(SenmlViolation.class, SenmlViolationMixIn.class);
   }
 }
