@@ -47,21 +47,17 @@ fun main(args: Array<String>) {
 class WebFluxApplication {
 
   /**
-   * Reads and writes SenML CBOR with Boot's [CBORMapper], which has SenML support registered by
-   * jsenml autoconfiguration. Spring Boot passes its mapper to the JSON codecs only, which support
-   * `application/senml+json` as a `+json` media type, while the CBOR codecs get a new mapper and
-   * support `application/cbor` only.
+   * Reads and writes `application/senml+cbor` with Boot's [CBORMapper], which has SenML support
+   * registered by jsenml autoconfiguration. Spring Boot passes its mapper to the JSON codecs only,
+   * which support `application/senml+json` as a `+json` media type, while its CBOR codecs get a new
+   * mapper and support `application/cbor` only. The codecs are added next to the default ones, which
+   * keep handling `application/cbor`.
    */
   @Bean
   fun senmlCodecCustomizer(cborMapper: CBORMapper) = CodecCustomizer {
-    val defaults = it.defaultCodecs()
     val senmlCbor = MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE)
-    defaults.jacksonCborDecoder(
-        JacksonCborDecoder(cborMapper, MediaType.APPLICATION_CBOR, senmlCbor),
-    )
-    defaults.jacksonCborEncoder(
-        SingleValueCborEncoder(cborMapper, MediaType.APPLICATION_CBOR, senmlCbor),
-    )
+    it.customCodecs().register(JacksonCborDecoder(cborMapper, senmlCbor))
+    it.customCodecs().register(SingleValueCborEncoder(cborMapper, senmlCbor))
   }
 }
 

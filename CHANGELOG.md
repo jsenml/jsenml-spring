@@ -9,7 +9,8 @@ The format is based on [Keep a Changelog][keepachangelog], and this project adhe
 ### Added
 
 - Add `jsenml-spring-boot-autoconfigure` with Spring Boot auto-configuration of Jackson mappers and Gson.
-- Add `application/senml+cbor` HTTP message converter for Spring MVC and `RestClient`.
+- Add `application/senml+json` and `application/senml+cbor` HTTP message converters and codecs of `SenmlPack` and
+  `SenmlRecord` for Spring MVC, `RestClient`, Spring WebFlux and `WebClient`.
 - Add SenML schemas to `springdoc-openapi` documents.
 - Add registration of auto-configuration in Spring Boot test slices.
 - Add `jsenml-spring-boot-starter`.

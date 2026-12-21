@@ -17,6 +17,7 @@ dependencies {
     compileOnly(libs.spring.boot.gson)
     compileOnly(libs.spring.boot.http.converter)
     compileOnly(libs.spring.boot.jackson)
+    compileOnly(libs.spring.boot.starter.webflux)
     compileOnly(libs.springdoc.openapi.starter.common)
 
     annotationProcessor(libs.spring.boot.autoconfigure.processor)

@@ -16,19 +16,14 @@
 
 package io.github.jsenml.spring.boot.autoconfigure.http.converter;
 
-import io.github.jsenml.cbor.SenmlCborCodec;
-import java.util.List;
-import org.springframework.http.MediaType;
-import org.springframework.http.converter.cbor.JacksonCborHttpMessageConverter;
-import tools.jackson.dataformat.cbor.CBORMapper;
+import io.github.jsenml.SenmlPack;
+import io.github.jsenml.SenmlRecord;
 
-final class SenmlCborConverters {
+final class SenmlTypes {
 
-  private SenmlCborConverters() {}
-
-  static JacksonCborHttpMessageConverter create(CBORMapper cborMapper) {
-    JacksonCborHttpMessageConverter converter = new JacksonCborHttpMessageConverter(cborMapper);
-    converter.setSupportedMediaTypes(List.of(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE)));
-    return converter;
+  static boolean isSenml(Class<?> type) {
+    return type == SenmlPack.class || type == SenmlRecord.class;
   }
+
+  private SenmlTypes() {}
 }

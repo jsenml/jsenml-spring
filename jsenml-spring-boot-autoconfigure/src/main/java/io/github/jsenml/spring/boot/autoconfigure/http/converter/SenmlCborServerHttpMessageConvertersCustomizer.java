@@ -22,23 +22,23 @@ import tools.jackson.dataformat.cbor.CBORMapper;
 
 /**
  * Customizes Spring Boot's server HTTP message converters by adding an {@code
- * application/senml+cbor} converter after all others, so that SenML packs and records are read and
- * written in SenML CBOR representation.
+ * application/senml+cbor} converter for SenML packs and records, so that they are read and written
+ * in SenML CBOR representation. Other types are not affected.
  *
  * <p>Spring Boot registers it as a bean, define a bean of this type to replace it.
  */
 public class SenmlCborServerHttpMessageConvertersCustomizer
     implements ServerHttpMessageConvertersCustomizer {
 
-  private final CBORMapper cborMapper;
+  private final CBORMapper mapper;
 
   /**
    * Creates a customizer adding a converter that uses the given mapper.
    *
-   * @param cborMapper the mapper to read and write SenML CBOR with
+   * @param mapper the mapper to read and write SenML CBOR with
    */
-  public SenmlCborServerHttpMessageConvertersCustomizer(CBORMapper cborMapper) {
-    this.cborMapper = cborMapper;
+  public SenmlCborServerHttpMessageConvertersCustomizer(CBORMapper mapper) {
+    this.mapper = mapper;
   }
 
   /**
@@ -48,7 +48,6 @@ public class SenmlCborServerHttpMessageConvertersCustomizer
    */
   @Override
   public void customize(ServerBuilder builder) {
-    builder.configureMessageConvertersList(
-        converters -> converters.add(SenmlCborConverters.create(cborMapper)));
+    builder.addCustomConverter(new SenmlCborHttpMessageConverter(mapper));
   }
 }

@@ -18,7 +18,8 @@ published to the [wiki](https://github.com/jsenml/jsenml-spring/wiki). Runnable 
 Autoconfiguration, each part active only when its backend is on the classpath and disabled with `jsenml.enabled=false`:
 
 - SenML support in Boot's Jackson `JsonMapper` and `CBORMapper` and in `Gson`;
-- an `application/senml+cbor` HTTP message converter for Spring MVC and `RestClient`, disabled with
+- `application/senml+json` and `application/senml+cbor` HTTP message converters of `SenmlPack` and `SenmlRecord` for
+  Spring MVC and `RestClient`, disabled with `jsenml.converter.json.enabled=false` and
   `jsenml.converter.cbor.enabled=false`;
 - SenML schemas in `springdoc-openapi` documents.
 

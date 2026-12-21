@@ -32,12 +32,14 @@ import io.github.jsenml.spring.boot.autoconfigure.jackson.SenmlJacksonAutoConfig
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.gson.autoconfigure.GsonAutoConfiguration;
+import org.springframework.boot.http.converter.autoconfigure.ClientHttpMessageConvertersCustomizer;
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -46,12 +48,17 @@ import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.HttpMessageConverters;
 import org.springframework.http.converter.cbor.JacksonCborHttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter;
 
 class SenmlHttpMessageConvertersAutoConfigurationTest {
 
@@ -100,25 +107,99 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
   }
 
   @Test
-  void givenJackson_whenBuildingServerConverters_thenAddsSenmlCborConverterLast() {
-    jacksonContextRunner.run(context -> {
-      HttpMessageConverters.ServerBuilder builder =
-          HttpMessageConverters.forServer().registerDefaults();
-      context.getBean(SenmlCborServerHttpMessageConvertersCustomizer.class).customize(builder);
+  void givenJackson_whenGettingServerConverters_thenSenmlJsonThenSenmlCborThenDefaults() {
+    jacksonContextRunner.run(context ->
+        assertSenmlConvertersBeforeDefaults(
+            context.getBean(RequestMappingHandlerAdapter.class).getMessageConverters()));
+  }
 
-      assertSenmlCborConverterLast(builder.build());
+  @Test
+  void givenJackson_whenBuildingClientConverters_thenSenmlJsonThenSenmlCborThenDefaults() {
+    jacksonContextRunner.run(context -> {
+      HttpMessageConverters.ClientBuilder builder =
+          HttpMessageConverters.forClient().registerDefaults();
+      context
+          .getBeanProvider(ClientHttpMessageConvertersCustomizer.class)
+          .orderedStream()
+          .forEach(customizer -> customizer.customize(builder));
+      List<HttpMessageConverter<?>> converters = new ArrayList<>();
+      builder.build().forEach(converters::add);
+
+      assertSenmlConvertersBeforeDefaults(converters);
     });
   }
 
   @Test
-  void givenJackson_whenBuildingClientConverters_thenAddsSenmlCborConverterLast() {
-    jacksonContextRunner.run(context -> {
-      HttpMessageConverters.ClientBuilder builder =
-          HttpMessageConverters.forClient().registerDefaults();
-      context.getBean(SenmlCborClientHttpMessageConvertersCustomizer.class).customize(builder);
+  void givenJackson_whenPostingSenmlJsonBodyWithoutAccept_thenRespondsWithSenmlJson() {
+    jacksonContextRunner.run(context ->
+        client(context)
+            .post()
+            .uri(SenmlPackController.PATH)
+            .contentType(MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE))
+            .body(SenmlJson.toJsonBytes(PACK))
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectHeader()
+            .contentTypeCompatibleWith(MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE)));
+  }
 
-      assertSenmlCborConverterLast(builder.build());
-    });
+  @ParameterizedTest
+  @MethodSource("acceptHeadersWithDefaultSenmlJson")
+  void givenJackson_whenGettingSenmlPack_thenRespondsWithSenmlJsonByDefault(
+      @Nullable String accept) {
+    jacksonContextRunner
+        .withUserConfiguration(PlainPackController.class)
+        .run(context ->
+            assertThat(getPlain(context, accept).getContentType())
+                .isEqualTo(MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE)));
+  }
+
+  static Stream<@Nullable String> acceptHeadersWithDefaultSenmlJson() {
+    return Stream.of(null, "*/*", "application/*", SenmlJsonCodec.MEDIA_TYPE);
+  }
+
+  @Test
+  void givenJackson_whenGettingSenmlPackAcceptingSenmlCbor_thenRespondsWithSenmlCbor() {
+    jacksonContextRunner
+        .withUserConfiguration(PlainPackController.class)
+        .run(context ->
+            assertThat(getPlain(context, SenmlCborCodec.MEDIA_TYPE).getContentType())
+                .isEqualTo(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE)));
+  }
+
+  @Test
+  void givenJackson_whenGettingSenmlPackAcceptingJson_thenRespondsWithJson() {
+    jacksonContextRunner
+        .withUserConfiguration(PlainPackController.class)
+        .run(context ->
+            assertThat(getPlain(context, MediaType.APPLICATION_JSON_VALUE).getContentType())
+                .isEqualTo(MediaType.APPLICATION_JSON));
+  }
+
+  @Test
+  void givenJsonConverterDisabled_whenGettingSenmlPackWithoutAccept_thenRespondsWithSenmlCbor() {
+    jacksonContextRunner
+        .withPropertyValues(SenmlProperties.CONVERTER_JSON_ENABLED_PROPERTY + "=false")
+        .withUserConfiguration(PlainPackController.class)
+        .run(context -> {
+          assertThat(context).doesNotHaveBean(SenmlJsonServerHttpMessageConvertersCustomizer.class);
+          assertThat(context).doesNotHaveBean(SenmlJsonClientHttpMessageConvertersCustomizer.class);
+          assertThat(getPlain(context, null).getContentType())
+              .isEqualTo(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE));
+        });
+  }
+
+  @Test
+  void givenGsonPreferred_whenContextStarts_thenDoesNotRegisterJsonCustomizers() {
+    jacksonContextRunner
+        .withConfiguration(
+            AutoConfigurations.of(GsonAutoConfiguration.class, SenmlGsonAutoConfiguration.class))
+        .withPropertyValues("spring.http.converters.preferred-json-mapper=gson")
+        .run(context -> {
+          assertThat(context).doesNotHaveBean(SenmlJsonServerHttpMessageConvertersCustomizer.class);
+          assertThat(context).doesNotHaveBean(SenmlJsonClientHttpMessageConvertersCustomizer.class);
+        });
   }
 
   @Test
@@ -142,6 +223,30 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
           assertThat(context.getBean(SenmlCborClientHttpMessageConvertersCustomizer.class))
               .isSameAs(context.getBean("senmlCborClientHttpMessageConvertersCustomizerExt"));
           assertThat(context).hasSingleBean(SenmlCborServerHttpMessageConvertersCustomizer.class);
+        });
+  }
+
+  @Test
+  void givenUserDefinedJsonServerCustomizer_whenContextStarts_thenBacksOffOnlyServerCustomizer() {
+    jacksonContextRunner
+        .withUserConfiguration(CustomJsonServerCustomizerConfiguration.class)
+        .run(context -> {
+          assertThat(context).hasSingleBean(SenmlJsonServerHttpMessageConvertersCustomizer.class);
+          assertThat(context.getBean(SenmlJsonServerHttpMessageConvertersCustomizer.class))
+              .isSameAs(context.getBean("senmlJsonServerHttpMessageConvertersCustomizerExt"));
+          assertThat(context).hasSingleBean(SenmlJsonClientHttpMessageConvertersCustomizer.class);
+        });
+  }
+
+  @Test
+  void givenUserDefinedJsonClientCustomizer_whenContextStarts_thenBacksOffOnlyClientCustomizer() {
+    jacksonContextRunner
+        .withUserConfiguration(CustomJsonClientCustomizerConfiguration.class)
+        .run(context -> {
+          assertThat(context).hasSingleBean(SenmlJsonClientHttpMessageConvertersCustomizer.class);
+          assertThat(context.getBean(SenmlJsonClientHttpMessageConvertersCustomizer.class))
+              .isSameAs(context.getBean("senmlJsonClientHttpMessageConvertersCustomizerExt"));
+          assertThat(context).hasSingleBean(SenmlJsonServerHttpMessageConvertersCustomizer.class);
         });
   }
 
@@ -209,16 +314,34 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
     assertThat(response).isEqualTo(body);
   }
 
-  private static void assertSenmlCborConverterLast(HttpMessageConverters converters) {
-    MediaType senmlCbor = MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE);
-    List<HttpMessageConverter<?>> list = new ArrayList<>();
-    converters.forEach(list::add);
+  private static void assertSenmlConvertersBeforeDefaults(
+      List<HttpMessageConverter<?>> converters) {
+    int senmlJson = indexOf(converters, SenmlJsonHttpMessageConverter.class);
+    int senmlCbor = indexOf(converters, SenmlCborHttpMessageConverter.class);
+    int json = indexOf(converters, JacksonJsonHttpMessageConverter.class);
+    int cbor = indexOf(converters, JacksonCborHttpMessageConverter.class);
 
-    assertThat(list)
-        .filteredOn(converter -> converter.getSupportedMediaTypes().contains(senmlCbor))
-        .singleElement()
-        .isInstanceOf(JacksonCborHttpMessageConverter.class)
-        .isSameAs(list.get(list.size() - 1));
+    assertThat(senmlJson).isNotNegative().isLessThan(senmlCbor);
+    assertThat(senmlCbor).isLessThan(json);
+    assertThat(cbor).isNotNegative();
+  }
+
+  private static int indexOf(List<HttpMessageConverter<?>> converters, Class<?> type) {
+    for (int i = 0; i < converters.size(); i++) {
+      if (converters.get(i).getClass() == type) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  private static HttpHeaders getPlain(WebApplicationContext context, @Nullable String accept) {
+    RestTestClient.RequestHeadersSpec<?> request =
+        client(context).get().uri(PlainPackController.PATH);
+    if (accept != null) {
+      request = request.accept(MediaType.parseMediaType(accept));
+    }
+    return request.exchange().expectStatus().isOk().returnResult(byte[].class).getResponseHeaders();
   }
 
   private static void assertNoCustomizers(AssertableWebApplicationContext context) {
@@ -228,6 +351,37 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
 
   private static RestTestClient client(WebApplicationContext context) {
     return RestTestClient.bindToApplicationContext(context).build();
+  }
+
+  @RestController
+  static class PlainPackController {
+
+    static final String PATH = "/plain";
+
+    @GetMapping(PATH)
+    SenmlPack get() {
+      return PACK;
+    }
+  }
+
+  @Configuration
+  static class CustomJsonServerCustomizerConfiguration {
+
+    @Bean
+    SenmlJsonServerHttpMessageConvertersCustomizer
+        senmlJsonServerHttpMessageConvertersCustomizerExt() {
+      return new SenmlJsonServerHttpMessageConvertersCustomizerExt();
+    }
+  }
+
+  @Configuration
+  static class CustomJsonClientCustomizerConfiguration {
+
+    @Bean
+    SenmlJsonClientHttpMessageConvertersCustomizer
+        senmlJsonClientHttpMessageConvertersCustomizerExt() {
+      return new SenmlJsonClientHttpMessageConvertersCustomizerExt();
+    }
   }
 
   @Configuration

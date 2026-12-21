@@ -13,10 +13,11 @@ dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
         mavenCentral()
+        mavenLocal()
     }
 }
 
-rootProject.name = "jsenml-spring-examples"
+rootProject.name = "examples"
 
 include(":example-webflux")
 include(":example-webmvc")

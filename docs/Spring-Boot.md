@@ -70,43 +70,42 @@ the SenML modules yourself in a `Jackson2ObjectMapperBuilderCustomizer`.
 
 HTTP message converters handle request and response bodies of Spring MVC, `RestClient` and `RestTemplate`:
 
-- `application/senml+json` works out of the box: Boot's JSON converter uses its mapper and accepts `+json` media types.
-- `application/senml+cbor` is handled by a converter using Boot's `CBORMapper`, added by
-  `SenmlHttpMessageConvertersAutoConfiguration` when `jsenml-cbor-jackson` is on the classpath. It is added after all
-  other converters, so they and the default media type of responses stay unchanged.
+- `application/senml+json` and `application/senml+cbor` are handled by converters of `SenmlPack` and `SenmlRecord` using
+  Boot's `JsonMapper` and `CBORMapper`, added by `SenmlHttpMessageConvertersAutoConfiguration` when
+  `jsenml-json-jackson` and `jsenml-cbor-jackson` are on the classpath. They are registered before the default
+  converters and handle only these two types, so `application/senml+json` is their default media type and
+  `application/senml+cbor` is used when requested with `Accept`. Other types and `application/json` are not affected.
 
-The CBOR converter is registered by two customizer beans, replaceable separately:
+The converters are registered by customizer beans, replaceable separately:
 
-- `SenmlCborServerHttpMessageConvertersCustomizer` - server converters (Spring MVC);
-- `SenmlCborClientHttpMessageConvertersCustomizer` - client converters (`RestClient`, `RestTemplate`).
+- `SenmlJsonServerHttpMessageConvertersCustomizer`, `SenmlCborServerHttpMessageConvertersCustomizer` - server
+  converters (Spring MVC);
+- `SenmlJsonClientHttpMessageConvertersCustomizer`, `SenmlCborClientHttpMessageConvertersCustomizer` - client converters
+  (`RestClient`, `RestTemplate`).
+
+Without the JSON converter (disabled, or Gson preferred) `application/senml+cbor` becomes the default media type of
+`SenmlPack` and `SenmlRecord`, as it is the first converter that handles them.
 
 Boot picks Jackson for JSON when it is on the classpath, and `spring-boot-starter-webmvc` brings it. To have Boot's
 `Gson` handle JSON bodies instead, set `spring.http.converters.preferred-json-mapper=gson`.
 
 ## Spring WebFlux and WebClient
 
-HTTP codecs handle request and response bodies of Spring WebFlux and `WebClient`:
+HTTP codecs handle request and response bodies of Spring WebFlux and `WebClient`. `application/senml+json` and
+`application/senml+cbor` are handled by codecs of `SenmlPack` and `SenmlRecord` using Boot's `JsonMapper` and
+`CBORMapper`, added by `SenmlCodecsAutoConfiguration` when `jsenml-json-jackson` and `jsenml-cbor-jackson` are on the
+classpath. They are registered before the default codecs and handle only these two types, so `application/senml+json` is
+their default media type and `application/senml+cbor` is used when requested with `Accept`. Other types and
+`application/json` and `application/cbor` are not affected.
 
-- `application/senml+json` works out of the box, as Boot's JSON codecs use its `JsonMapper`.
-- `application/senml+cbor` needs the application's own `CodecCustomizer`. Boot builds the CBOR codecs with a new mapper,
-  without SenML support, and they accept `application/cbor` only.
+The codecs are registered by customizer beans, replaceable separately: `SenmlJsonCodecCustomizer` and
+`SenmlCborCodecCustomizer`. Without the JSON codec (disabled, or Gson preferred with
+`spring.http.codecs.preferred-json-mapper=gson`) `application/senml+cbor` becomes the default media type of `SenmlPack`
+and `SenmlRecord`.
 
-Spring's Jackson CBOR encoder also rejects every `encode` call as unsupported stream encoding, including single
-values such as response bodies, so the customizer uses an encoder that encodes those with `encodeValue`.
-[`example-webflux`][example-webflux] shows both:
-
-```kotlin
-@Bean
-fun senmlCodecCustomizer(cborMapper: CBORMapper) = CodecCustomizer {
-    val defaults = it.defaultCodecs()
-    val senmlCbor = MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE)
-    defaults.jacksonCborDecoder(JacksonCborDecoder(cborMapper, MediaType.APPLICATION_CBOR, senmlCbor))
-    defaults.jacksonCborEncoder(SingleValueCborEncoder(cborMapper, MediaType.APPLICATION_CBOR, senmlCbor))
-}
-```
-
-This replaces the default CBOR codecs of the whole application, which is why JSenML leaves it to you instead of
-autoconfiguring it.
+Spring's Jackson CBOR encoder rejects every `encode` call as unsupported stream encoding, including single values such
+as response bodies. `SenmlCborEncoder` encodes those with `encodeValue`, so a `Mono<SenmlPack>` works, while a `Flux` of
+records is not supported in `application/senml+cbor`. [`example-webflux`][example-webflux] shows a reactive application.
 
 ## springdoc-openapi
 
@@ -129,7 +128,9 @@ The autoconfiguration is registered for Spring Boot's test slices too, so SenML 
 ## Properties
 
 - `jsenml.enabled` - `false` disables all JSenML autoconfiguration; default `true`.
-- `jsenml.converter.cbor.enabled` - `false` disables the `application/senml+cbor` HTTP message converter; default
-  `true`.
+- `jsenml.converter.json.enabled` - `false` disables the `application/senml+json` HTTP message converter and codec;
+  default `true`.
+- `jsenml.converter.cbor.enabled` - `false` disables the `application/senml+cbor` HTTP message converter and codec;
+  default `true`.
 
 [example-webflux]: https://github.com/jsenml/jsenml-spring/tree/main/examples/example-webflux

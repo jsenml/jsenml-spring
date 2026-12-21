@@ -17,30 +17,37 @@
 package io.github.jsenml.spring.boot.autoconfigure.http.converter;
 
 import io.github.jsenml.cbor.jackson.SenmlCborJacksonModule;
+import io.github.jsenml.json.jackson.SenmlJsonJacksonModule;
 import io.github.jsenml.spring.boot.autoconfigure.SenmlProperties;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.http.converter.autoconfigure.ClientHttpMessageConvertersCustomizer;
 import org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.converter.cbor.JacksonCborHttpMessageConverter;
+import org.springframework.core.annotation.Order;
+import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.dataformat.cbor.CBORMapper;
 
 /**
- * Spring Boot autoconfiguration of HTTP message converters (Spring MVC, {@code RestClient}) for
- * SenML media types that Spring Boot's converters do not support. Active when Spring Boot's HTTP
- * message converter support is on the classpath, unless {@code jsenml.enabled} is {@code false}.
+ * Spring Boot autoconfiguration of HTTP message converters (Spring MVC, {@code RestClient}) of
+ * SenML packs and records. Active when Spring Boot's HTTP message converter support is on the
+ * classpath, unless {@code jsenml.enabled} is {@code false}.
  *
- * <p>{@code application/senml+json} needs no converter of its own, as Spring Boot's JSON converter
- * supports {@code application/*+json}. An {@code application/senml+cbor} converter using Spring
- * Boot's {@code CBORMapper} is added when {@code jsenml-cbor-jackson} is on the classpath, unless
- * {@code jsenml.converter.cbor.enabled} is {@code false}. Converters are added last, so they
- * neither change other converters nor the default media type of responses.
+ * <p>An {@code application/senml+json} converter using Spring Boot's {@code JsonMapper} is added
+ * when {@code jsenml-json-jackson} is on the classpath unless {@code jsenml.converter.json.enabled}
+ * is {@code false}. An {@code application/senml+cbor} converter using Spring Boot's {@code
+ * CBORMapper} is added after it when {@code jsenml-cbor-jackson} is on the classpath, unless {@code
+ * jsenml.converter.cbor.enabled} is {@code false}.
+ *
+ * <p>The converters handle only SenML packs and records, so {@code application/senml+json} is their
+ * default media type and {@code application/senml+cbor} is used when requested. Other types are not
+ * affected.
  */
 @AutoConfiguration(
     afterName = "org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration")
@@ -57,28 +64,83 @@ public final class SenmlHttpMessageConvertersAutoConfiguration {
 
   @Configuration
   @ConditionalOnBooleanProperty(
+      name = SenmlProperties.CONVERTER_JSON_ENABLED_PROPERTY,
+      matchIfMissing = true)
+  @ConditionalOnProperty(
+      name = "spring.http.converters.preferred-json-mapper",
+      havingValue = "jackson",
+      matchIfMissing = true)
+  @ConditionalOnClass({JsonMapper.class, SenmlJsonJacksonModule.class})
+  @ConditionalOnBean(JsonMapper.class)
+  static class JsonConvertersConfiguration {
+
+    /**
+     * Creates a {@link SenmlJsonServerHttpMessageConvertersCustomizer} adding the {@code
+     * application/senml+json} converter of SenML packs and records to the server converters.
+     *
+     * @param mapper the {@code JsonMapper} to read and write SenML with
+     * @return a new {@code SenmlJsonServerHttpMessageConvertersCustomizer} bean
+     */
+    @Bean
+    @Order(1)
+    @ConditionalOnMissingBean(SenmlJsonServerHttpMessageConvertersCustomizer.class)
+    SenmlJsonServerHttpMessageConvertersCustomizer senmlJsonServerHttpMessageConvertersCustomizer(
+        JsonMapper mapper) {
+      return new SenmlJsonServerHttpMessageConvertersCustomizer(mapper);
+    }
+
+    /**
+     * Creates a {@link SenmlJsonClientHttpMessageConvertersCustomizer} adding the {@code
+     * application/senml+json} converter of SenML packs and records to the client converters.
+     *
+     * @param mapper the {@code JsonMapper} to read and write SenML with
+     * @return a new {@code SenmlJsonClientHttpMessageConvertersCustomizer} bean
+     */
+    @Bean
+    @Order(1)
+    @ConditionalOnMissingBean(SenmlJsonClientHttpMessageConvertersCustomizer.class)
+    SenmlJsonClientHttpMessageConvertersCustomizer senmlJsonClientHttpMessageConvertersCustomizer(
+        JsonMapper mapper) {
+      return new SenmlJsonClientHttpMessageConvertersCustomizer(mapper);
+    }
+  }
+
+  @Configuration
+  @ConditionalOnBooleanProperty(
       name = SenmlProperties.CONVERTER_CBOR_ENABLED_PROPERTY,
       matchIfMissing = true)
-  @ConditionalOnClass({
-    JacksonCborHttpMessageConverter.class,
-    CBORMapper.class,
-    SenmlCborJacksonModule.class
-  })
+  @ConditionalOnClass({CBORMapper.class, SenmlCborJacksonModule.class})
   @ConditionalOnBean(CBORMapper.class)
   static class CborConvertersConfiguration {
 
+    /**
+     * Creates a {@link SenmlCborServerHttpMessageConvertersCustomizer} adding the {@code
+     * application/senml+cbor} converter of SenML packs and records to the server converters.
+     *
+     * @param mapper the {@code CBORMapper} to read and write SenML with
+     * @return a new {@code SenmlCborServerHttpMessageConvertersCustomizer} bean
+     */
     @Bean
+    @Order(2)
     @ConditionalOnMissingBean(SenmlCborServerHttpMessageConvertersCustomizer.class)
     SenmlCborServerHttpMessageConvertersCustomizer senmlCborServerHttpMessageConvertersCustomizer(
-        CBORMapper cborMapper) {
-      return new SenmlCborServerHttpMessageConvertersCustomizer(cborMapper);
+        CBORMapper mapper) {
+      return new SenmlCborServerHttpMessageConvertersCustomizer(mapper);
     }
 
+    /**
+     * Creates a {@link SenmlCborClientHttpMessageConvertersCustomizer} adding the {@code
+     * application/senml+cbor} converter of SenML packs and records to the client converters.
+     *
+     * @param mapper the {@code CBORMapper} to read and write SenML with
+     * @return a new {@code SenmlCborClientHttpMessageConvertersCustomizer} bean
+     */
     @Bean
+    @Order(2)
     @ConditionalOnMissingBean(SenmlCborClientHttpMessageConvertersCustomizer.class)
     SenmlCborClientHttpMessageConvertersCustomizer senmlCborClientHttpMessageConvertersCustomizer(
-        CBORMapper cborMapper) {
-      return new SenmlCborClientHttpMessageConvertersCustomizer(cborMapper);
+        CBORMapper mapper) {
+      return new SenmlCborClientHttpMessageConvertersCustomizer(mapper);
     }
   }
 }
