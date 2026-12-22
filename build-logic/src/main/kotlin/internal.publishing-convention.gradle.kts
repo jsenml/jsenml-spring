@@ -21,6 +21,9 @@ publishing {
             plugins.withType<JavaPlugin> {
                 from(components["java"])
             }
+            plugins.withType<JavaPlatformPlugin> {
+                from(components["javaPlatform"])
+            }
 
             pom {
                 name = internalBuild.displayName

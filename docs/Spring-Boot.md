@@ -5,13 +5,15 @@ SenML schemas in springdoc-openapi documents.
 
 ## Starter
 
-`jsenml-spring-boot-starter` brings the autoconfiguration, the Jackson JSON backend (`jsenml-json-jackson`) and
-`spring-boot-starter-jackson`. Everything else is optional: the autoconfiguration picks it up at runtime when it is on
-the classpath.
+`jsenml-spring-boot-starter` brings the autoconfiguration and the Jackson JSON backend (`jsenml-json-jackson`). It does
+not bring Spring Boot, so the version of Boot is the one of your application. Add `spring-boot-starter-jackson`
+yourself, or a starter that includes it, e.g. `spring-boot-starter-webmvc`. Everything else is optional: the
+autoconfiguration picks it up at runtime when it is on the classpath.
 
 ```kotlin
 dependencies {
     implementation("io.github.jsenml:jsenml-spring-boot-starter:<version>")
+    implementation("org.springframework.boot:spring-boot-starter-jackson")
     // optional, picked up at runtime
     implementation("io.github.jsenml:jsenml-cbor-jackson:<version>")
 }
@@ -23,6 +25,21 @@ dependencies {
 
 To avoid Jackson altogether, use `jsenml-spring-boot-autoconfigure` instead of the starter, next to the backends you
 use.
+
+## BOM
+
+`jsenml-spring-boot-bom` manages the versions of the JSenML modules this release is built and tested with: the
+autoconfiguration, the starter, the model and the backends. With it the modules are added without versions:
+
+```kotlin
+dependencies {
+    implementation(platform("io.github.jsenml:jsenml-spring-boot-bom:<version>"))
+    implementation("io.github.jsenml:jsenml-spring-boot-starter")
+    implementation("io.github.jsenml:jsenml-cbor-jackson")
+}
+```
+
+It does not manage Spring Boot, whose versions stay the ones of your application.
 
 `SenmlPack` and `SenmlRecord` then work in controllers like any other type:
 

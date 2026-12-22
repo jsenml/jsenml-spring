@@ -29,4 +29,5 @@ dependencyResolutionManagement {
 rootProject.name = "jsenml-spring"
 
 include(":jsenml-spring-boot-autoconfigure")
+include(":jsenml-spring-boot-bom")
 include(":jsenml-spring-boot-starter")

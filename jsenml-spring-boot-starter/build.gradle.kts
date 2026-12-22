@@ -6,7 +6,6 @@ plugins {
 dependencies {
     api(libs.jsenml.json.jackson)
     api(project(":jsenml-spring-boot-autoconfigure"))
-    api(libs.spring.boot.starter.jackson)
 }
 
 // see build-logic/src/main/kotlin/internal.publishing-convention.gradle.kts

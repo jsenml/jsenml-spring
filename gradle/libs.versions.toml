@@ -4,6 +4,7 @@ errorprone = "2.54.0"
 errorprone-plugin = "5.2.0"
 idea-ext = "1.4.1"
 jsenml-api = "0.1.0"
+jsenml-facade = "0.1.0"
 jsenml-gson = "0.1.0"
 jsenml-jackson = "0.1.0"
 junit = "6.1.3"
@@ -26,9 +27,11 @@ spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 
 [libraries]
 jsenml-api = { module = "io.github.jsenml:jsenml-api", version.ref = "jsenml-api" }
+jsenml-cbor = { module = "io.github.jsenml:jsenml-cbor", version.ref = "jsenml-facade" }
+jsenml-json = { module = "io.github.jsenml:jsenml-json", version.ref = "jsenml-facade" }
 jsenml-json-gson = { module = "io.github.jsenml:jsenml-json-gson", version.ref = "jsenml-gson" }
-jsenml-json-jackson = { module = "io.github.jsenml:jsenml-json-jackson", version.ref = "jsenml-jackson" }
 jsenml-cbor-jackson = { module = "io.github.jsenml:jsenml-cbor-jackson", version.ref = "jsenml-jackson" }
+jsenml-json-jackson = { module = "io.github.jsenml:jsenml-json-jackson", version.ref = "jsenml-jackson" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }
 nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
@@ -41,7 +44,6 @@ spring-boot-gson = { module = "org.springframework.boot:spring-boot-gson", versi
 spring-boot-http-converter = { module = "org.springframework.boot:spring-boot-http-converter", version.ref = "spring-boot" }
 spring-boot-jackson = { module = "org.springframework.boot:spring-boot-jackson", version.ref = "spring-boot" }
 spring-boot-restclient-test = { module = "org.springframework.boot:spring-boot-restclient-test", version.ref = "spring-boot" }
-spring-boot-starter-jackson = { module = "org.springframework.boot:spring-boot-starter-jackson", version.ref = "spring-boot" }
 spring-boot-starter-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux", version.ref = "spring-boot" }
 spring-boot-starter-webflux-test = { module = "org.springframework.boot:spring-boot-starter-webflux-test", version.ref = "spring-boot" }
 spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test", version.ref = "spring-boot" }

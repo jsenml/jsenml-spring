@@ -28,17 +28,29 @@ for removal and is not autoconfigured.
 
 ## `jsenml-spring-boot-starter`
 
-Autoconfiguration, the Jackson JSON backend (`jsenml-json-jackson`) and `spring-boot-starter-jackson`. Everything
-else is optional and picked up at runtime when on the classpath: add `jsenml-cbor-jackson` for CBOR, `jsenml-json-gson`
-for Boot's `Gson`.
+Autoconfiguration and the Jackson JSON backend (`jsenml-json-jackson`). It does not bring Spring Boot, so the version
+of Boot is the one of your application. Everything else is optional and picked up at runtime when on the classpath: add
+`jsenml-cbor-jackson` for CBOR, `jsenml-json-gson` for Boot's `Gson`.
+
+## `jsenml-spring-boot-bom`
+
+Versions of the JSenML modules this release is built with, to add them without versions. It does not manage Spring
+Boot.
 
 ## Installation
+
+The starter does not bring Spring Boot, so ensure `spring-boot-starter-jackson` yourself, **or any starter that includes
+it**, e.g. `spring-boot-starter-webmvc` or `spring-boot-starter-webflux`.
 
 Gradle:
 
 ```kotlin
 dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-jackson")
     implementation("io.github.jsenml:jsenml-spring-boot-starter:0.1.0")
+
+    // optional
+    implementation("io.github.jsenml:jsenml-cbor-jackson:0.1.0")
 }
 ```
 
@@ -46,11 +58,68 @@ Maven:
 
 ```xml
 <dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-jackson</artifactId>
+</dependency>
+<dependency>
   <groupId>io.github.jsenml</groupId>
   <artifactId>jsenml-spring-boot-starter</artifactId>
   <version>0.1.0</version>
 </dependency>
+
+<!-- optional -->
+<dependency>
+  <groupId>io.github.jsenml</groupId>
+  <artifactId>jsenml-cbor-jackson</artifactId>
+  <version>0.1.0</version>
+</dependency>
 ```
+
+To add JSenML modules without versions, import the BOM.
+
+<details>
+<summary><b>Expand...</b></summary>
+
+Gradle:
+
+```kotlin
+dependencies {
+    implementation(platform("io.github.jsenml:jsenml-spring-boot-bom:0.2.0"))
+    implementation("io.github.jsenml:jsenml-spring-boot-starter")
+    
+    // optional
+    implementation("io.github.jsenml:jsenml-cbor-jackson")
+}
+```
+
+Maven:
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.jsenml</groupId>
+      <artifactId>jsenml-spring-boot-bom</artifactId>
+      <version>0.2.0</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+<dependencies>
+<dependency>
+  <groupId>io.github.jsenml</groupId>
+  <artifactId>jsenml-spring-boot-starter</artifactId>
+</dependency>
+
+<!-- optional -->
+<dependency>
+  <groupId>io.github.jsenml</groupId>
+  <artifactId>jsenml-cbor-jackson</artifactId>
+</dependency>
+```
+
+</details>
 
 ## Use packs in controllers
 
