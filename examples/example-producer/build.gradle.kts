@@ -11,13 +11,17 @@ kotlin {
 }
 
 dependencies {
-    implementation("io.github.jsenml:jsenml-json-jackson:0.1.0")
-    implementation("io.github.jsenml:jsenml-cbor-jackson:0.1.0")
+    implementation(platform("io.github.jsenml:jsenml-spring-boot-bom:0.2.0"))
+
+    implementation("io.github.jsenml:jsenml-json-jackson")
+    implementation("io.github.jsenml:jsenml-cbor-jackson")
     implementation(kotlin("stdlib"))
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
+
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation(kotlin("test"))
+
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

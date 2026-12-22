@@ -43,48 +43,8 @@ fun main(args: Array<String>) {
 }
 
 /** Example reactive application accepting SenML packs in JSON and CBOR. */
-@SpringBootApplication
-class WebFluxApplication {
-
-  /**
-   * Reads and writes `application/senml+cbor` with Boot's [CBORMapper], which has SenML support
-   * registered by jsenml autoconfiguration. Spring Boot passes its mapper to the JSON codecs only,
-   * which support `application/senml+json` as a `+json` media type, while its CBOR codecs get a new
-   * mapper and support `application/cbor` only. The codecs are added next to the default ones, which
-   * keep handling `application/cbor`.
-   */
-  @Bean
-  fun senmlCodecCustomizer(cborMapper: CBORMapper) = CodecCustomizer {
-    val senmlCbor = MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE)
-    it.customCodecs().register(JacksonCborDecoder(cborMapper, senmlCbor))
-    it.customCodecs().register(SingleValueCborEncoder(cborMapper, senmlCbor))
-  }
-}
-
-/**
- * [JacksonCborEncoder] rejects every `encode` call as unsupported stream encoding, including single
- * values (e.g. response bodies) that WebFlux passes as [Mono], so they are encoded with
- * `encodeValue`.
- */
-class SingleValueCborEncoder(mapper: CBORMapper, vararg mimeTypes: MimeType) :
-    JacksonCborEncoder(mapper, *mimeTypes) {
-
-  override fun encode(
-      inputStream: Publisher<*>,
-      bufferFactory: DataBufferFactory,
-      elementType: ResolvableType,
-      mimeType: MimeType?,
-      hints: Map<String, Any>?,
-  ): Flux<DataBuffer> =
-      if (inputStream is Mono<*>) {
-        inputStream
-            .cast(Any::class.java)
-            .map { encodeValue(it, bufferFactory, elementType, mimeType, hints) }
-            .flux()
-      } else {
-        super.encode(inputStream, bufferFactory, elementType, mimeType, hints)
-      }
-}
+@SpringBootApplication //
+class WebFluxApplication
 
 /**
  * In-memory store of resolved records received in all packs, whatever their format. Guarded by a

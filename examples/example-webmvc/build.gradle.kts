@@ -14,16 +14,19 @@ kotlin {
 
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
-    implementation("io.github.jsenml:jsenml-spring-boot-starter:0.1.0")
-    implementation("io.github.jsenml:jsenml-cbor-jackson:0.1.0")
+    implementation(platform("org.springdoc:springdoc-openapi-bom:3.2.1"))
+    implementation(platform("io.github.jsenml:jsenml-spring-boot-bom:0.2.0"))
 
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui")
+    implementation("io.github.jsenml:jsenml-spring-boot-starter")
+    implementation("io.github.jsenml:jsenml-cbor-jackson")
     implementation(kotlin("stdlib"))
     implementation(kotlin("reflect"))
 
-    testImplementation(kotlin("test"))
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation(kotlin("test"))
+
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
