@@ -21,7 +21,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
 import io.github.jsenml.json.SenmlJson;
-import io.github.jsenml.json.SenmlJsonCodec;
 import io.github.jsenml.json.jackson.SenmlJsonJacksonModule;
 import java.io.IOException;
 import java.util.List;
@@ -37,7 +36,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 class SenmlJsonHttpMessageConverterTest {
 
-  private static final MediaType MEDIA = MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE);
+  private static final MediaType MEDIA = MediaType.parseMediaType(SenmlJson.MEDIA_TYPE);
 
   private static final SenmlRecord RECORD =
       SenmlRecord.builder().name("urn:dev:ow:10e2073a01080063").unit("Cel").value(23.1).build();

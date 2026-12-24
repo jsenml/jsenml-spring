@@ -3,9 +3,7 @@ package com.example.producer
 import io.github.jsenml.SenmlPack
 import io.github.jsenml.SenmlRecord
 import io.github.jsenml.cbor.SenmlCbor
-import io.github.jsenml.cbor.SenmlCborCodec
 import io.github.jsenml.json.SenmlJson
-import io.github.jsenml.json.SenmlJsonCodec
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -106,8 +104,8 @@ data class ProducerOptions(
 
 /** SenML representation packs are sent in, with its media type and encoder. */
 enum class SenmlFormat(val mediaType: String, val encode: (SenmlPack) -> ByteArray) {
-  JSON(SenmlJsonCodec.MEDIA_TYPE, SenmlJson::toJsonBytes),
-  CBOR(SenmlCborCodec.MEDIA_TYPE, SenmlCbor::toCbor);
+  JSON(SenmlJson.MEDIA_TYPE, SenmlJson::toJsonBytes),
+  CBOR(SenmlCbor.MEDIA_TYPE, SenmlCbor::toCbor);
 
   companion object {
     /** Returns the format of given case-insensitive name, e.g. `json`. */

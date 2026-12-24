@@ -21,9 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
 import io.github.jsenml.cbor.SenmlCbor;
-import io.github.jsenml.cbor.SenmlCborCodec;
 import io.github.jsenml.json.SenmlJson;
-import io.github.jsenml.json.SenmlJsonCodec;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -51,8 +49,8 @@ class SenmlWebMvcSliceTest {
 
   static Stream<Arguments> representations() {
     return Stream.of(
-        Arguments.of(SenmlJsonCodec.MEDIA_TYPE, SenmlJson.toJsonBytes(PACK)),
-        Arguments.of(SenmlCborCodec.MEDIA_TYPE, SenmlCbor.toCbor(PACK)));
+        Arguments.of(SenmlJson.MEDIA_TYPE, SenmlJson.toJsonBytes(PACK)),
+        Arguments.of(SenmlCbor.MEDIA_TYPE, SenmlCbor.toCbor(PACK)));
   }
 
   @ParameterizedTest

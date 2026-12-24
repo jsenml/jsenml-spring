@@ -21,7 +21,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
 import io.github.jsenml.cbor.SenmlCbor;
-import io.github.jsenml.cbor.SenmlCborCodec;
 import io.github.jsenml.cbor.jackson.SenmlCborJacksonModule;
 import java.io.IOException;
 import java.util.List;
@@ -37,7 +36,7 @@ import tools.jackson.dataformat.cbor.CBORMapper;
 
 class SenmlCborHttpMessageConverterTest {
 
-  private static final MediaType MEDIA = MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE);
+  private static final MediaType MEDIA = MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE);
 
   private static final SenmlRecord RECORD =
       SenmlRecord.builder().name("urn:dev:ow:10e2073a01080063").unit("Cel").value(23.1).build();

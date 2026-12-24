@@ -21,7 +21,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
 import io.github.jsenml.json.SenmlJson;
-import io.github.jsenml.json.SenmlJsonCodec;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
@@ -45,7 +44,7 @@ class SenmlWebFluxSliceTest {
 
   @Test
   void givenWebFluxTestSlice_whenPostingSenmlJsonBody_thenReadsAndWritesSenmlJson() {
-    MediaType type = MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE);
+    MediaType type = MediaType.parseMediaType(SenmlJson.MEDIA_TYPE);
     byte[] body = SenmlJson.toJsonBytes(PACK);
 
     byte[] response =

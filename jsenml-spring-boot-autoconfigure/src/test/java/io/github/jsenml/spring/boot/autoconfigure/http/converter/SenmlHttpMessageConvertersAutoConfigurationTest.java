@@ -21,10 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
 import io.github.jsenml.cbor.SenmlCbor;
-import io.github.jsenml.cbor.SenmlCborCodec;
 import io.github.jsenml.cbor.jackson.SenmlCborJacksonModule;
 import io.github.jsenml.json.SenmlJson;
-import io.github.jsenml.json.SenmlJsonCodec;
 import io.github.jsenml.spring.boot.autoconfigure.SenmlPackController;
 import io.github.jsenml.spring.boot.autoconfigure.SenmlProperties;
 import io.github.jsenml.spring.boot.autoconfigure.gson.SenmlGsonAutoConfiguration;
@@ -86,8 +84,8 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
 
   static Stream<Arguments> jacksonRepresentations() {
     return Stream.of(
-        Arguments.of(SenmlJsonCodec.MEDIA_TYPE, SenmlJson.toJsonBytes(PACK)),
-        Arguments.of(SenmlCborCodec.MEDIA_TYPE, SenmlCbor.toCbor(PACK)));
+        Arguments.of(SenmlJson.MEDIA_TYPE, SenmlJson.toJsonBytes(PACK)),
+        Arguments.of(SenmlCbor.MEDIA_TYPE, SenmlCbor.toCbor(PACK)));
   }
 
   @ParameterizedTest
@@ -102,8 +100,7 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
         .withConfiguration(
             AutoConfigurations.of(GsonAutoConfiguration.class, SenmlGsonAutoConfiguration.class))
         .withPropertyValues("spring.http.converters.preferred-json-mapper=gson")
-        .run(
-            context -> assertEcho(context, SenmlJsonCodec.MEDIA_TYPE, SenmlJson.toJsonBytes(PACK)));
+        .run(context -> assertEcho(context, SenmlJson.MEDIA_TYPE, SenmlJson.toJsonBytes(PACK)));
   }
 
   @Test
@@ -135,13 +132,13 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
         client(context)
             .post()
             .uri(SenmlPackController.PATH)
-            .contentType(MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE))
+            .contentType(MediaType.parseMediaType(SenmlJson.MEDIA_TYPE))
             .body(SenmlJson.toJsonBytes(PACK))
             .exchange()
             .expectStatus()
             .isOk()
             .expectHeader()
-            .contentTypeCompatibleWith(MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE)));
+            .contentTypeCompatibleWith(MediaType.parseMediaType(SenmlJson.MEDIA_TYPE)));
   }
 
   @ParameterizedTest
@@ -152,11 +149,11 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
         .withUserConfiguration(PlainPackController.class)
         .run(context ->
             assertThat(getPlain(context, accept).getContentType())
-                .isEqualTo(MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE)));
+                .isEqualTo(MediaType.parseMediaType(SenmlJson.MEDIA_TYPE)));
   }
 
   static Stream<@Nullable String> acceptHeadersWithDefaultSenmlJson() {
-    return Stream.of(null, "*/*", "application/*", SenmlJsonCodec.MEDIA_TYPE);
+    return Stream.of(null, "*/*", "application/*", SenmlJson.MEDIA_TYPE);
   }
 
   @Test
@@ -164,8 +161,8 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
     jacksonContextRunner
         .withUserConfiguration(PlainPackController.class)
         .run(context ->
-            assertThat(getPlain(context, SenmlCborCodec.MEDIA_TYPE).getContentType())
-                .isEqualTo(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE)));
+            assertThat(getPlain(context, SenmlCbor.MEDIA_TYPE).getContentType())
+                .isEqualTo(MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE)));
   }
 
   @Test
@@ -186,7 +183,7 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
           assertThat(context).doesNotHaveBean(SenmlJsonServerHttpMessageConvertersCustomizer.class);
           assertThat(context).doesNotHaveBean(SenmlJsonClientHttpMessageConvertersCustomizer.class);
           assertThat(getPlain(context, null).getContentType())
-              .isEqualTo(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE));
+              .isEqualTo(MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE));
         });
   }
 
@@ -259,7 +256,7 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
           client(context)
               .post()
               .uri(SenmlPackController.PATH)
-              .contentType(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE))
+              .contentType(MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE))
               .body(SenmlCbor.toCbor(PACK))
               .exchange()
               .expectStatus()
@@ -273,11 +270,11 @@ class SenmlHttpMessageConvertersAutoConfigurationTest {
         .withPropertyValues(SenmlProperties.CONVERTER_CBOR_ENABLED_PROPERTY + "=false")
         .run(context -> {
           assertNoCustomizers(context);
-          assertEcho(context, SenmlJsonCodec.MEDIA_TYPE, SenmlJson.toJsonBytes(PACK));
+          assertEcho(context, SenmlJson.MEDIA_TYPE, SenmlJson.toJsonBytes(PACK));
           client(context)
               .post()
               .uri(SenmlPackController.PATH)
-              .contentType(MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE))
+              .contentType(MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE))
               .body(SenmlCbor.toCbor(PACK))
               .exchange()
               .expectStatus()

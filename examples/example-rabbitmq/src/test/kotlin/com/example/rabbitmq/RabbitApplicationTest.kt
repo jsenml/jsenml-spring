@@ -2,7 +2,9 @@ package com.example.rabbitmq
 
 import io.github.jsenml.SenmlPack
 import io.github.jsenml.SenmlRecord
+import io.github.jsenml.cbor.SenmlCbor
 import io.github.jsenml.cbor.SenmlCborCodec
+import io.github.jsenml.json.SenmlJson
 import io.github.jsenml.json.SenmlJsonCodec
 import java.time.Duration
 import org.awaitility.Awaitility.await
@@ -177,8 +179,8 @@ class RabbitApplicationTest(
       )
 
   private companion object {
-    const val JSON = SenmlJsonCodec.MEDIA_TYPE
-    const val CBOR = SenmlCborCodec.MEDIA_TYPE
+    const val JSON = SenmlJson.MEDIA_TYPE
+    const val CBOR = SenmlCbor.MEDIA_TYPE
     val TIMEOUT: Duration = Duration.ofSeconds(15)
   }
 }

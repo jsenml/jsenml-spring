@@ -24,7 +24,6 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
 import io.github.jsenml.cbor.SenmlCbor;
-import io.github.jsenml.cbor.SenmlCborCodec;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restclient.test.autoconfigure.RestClientTest;
@@ -36,7 +35,7 @@ import org.springframework.web.client.RestClient;
 @RestClientTest
 class SenmlRestClientSliceTest {
 
-  private static final MediaType SENML_CBOR = MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE);
+  private static final MediaType SENML_CBOR = MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE);
 
   private static final SenmlPack PACK =
       SenmlPack.of(

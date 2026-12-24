@@ -33,21 +33,26 @@ jsenml-json-gson = { module = "io.github.jsenml:jsenml-json-gson", version.ref =
 jsenml-cbor-jackson = { module = "io.github.jsenml:jsenml-cbor-jackson", version.ref = "jsenml-jackson" }
 jsenml-json-jackson = { module = "io.github.jsenml:jsenml-json-jackson", version.ref = "jsenml-jackson" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
-junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }
 nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 
 # spring-boot modules
-spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot" }
-spring-boot-autoconfigure-processor = { module = "org.springframework.boot:spring-boot-autoconfigure-processor", version.ref = "spring-boot" }
-spring-boot-configuration-processor = { module = "org.springframework.boot:spring-boot-configuration-processor", version.ref = "spring-boot" }
-spring-boot-gson = { module = "org.springframework.boot:spring-boot-gson", version.ref = "spring-boot" }
-spring-boot-http-converter = { module = "org.springframework.boot:spring-boot-http-converter", version.ref = "spring-boot" }
-spring-boot-jackson = { module = "org.springframework.boot:spring-boot-jackson", version.ref = "spring-boot" }
-spring-boot-restclient-test = { module = "org.springframework.boot:spring-boot-restclient-test", version.ref = "spring-boot" }
-spring-boot-starter-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux", version.ref = "spring-boot" }
-spring-boot-starter-webflux-test = { module = "org.springframework.boot:spring-boot-starter-webflux-test", version.ref = "spring-boot" }
-spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test", version.ref = "spring-boot" }
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure" }
+spring-boot-autoconfigure-processor = { module = "org.springframework.boot:spring-boot-autoconfigure-processor" }
+spring-boot-configuration-processor = { module = "org.springframework.boot:spring-boot-configuration-processor" }
+spring-boot-gson = { module = "org.springframework.boot:spring-boot-gson" }
+spring-boot-http-converter = { module = "org.springframework.boot:spring-boot-http-converter" }
+spring-boot-jackson = { module = "org.springframework.boot:spring-boot-jackson" }
+spring-boot-webflux = { module = "org.springframework.boot:spring-boot-webflux" }
+spring-boot-restclient-test = { module = "org.springframework.boot:spring-boot-restclient-test" }
+spring-boot-starter-webflux-test = { module = "org.springframework.boot:spring-boot-starter-webflux-test" }
+spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
 
 # springdoc modules
-springdoc-openapi-starter-common = { module = "org.springdoc:springdoc-openapi-starter-common", version.ref = "springdoc" }
-springdoc-openapi-starter-webmvc-api = { module = "org.springdoc:springdoc-openapi-starter-webmvc-api", version.ref = "springdoc" }
+springdoc-openapi-bom = { module = "org.springdoc:springdoc-openapi-bom", version.ref = "springdoc" }
+springdoc-openapi-starter-common = { module = "org.springdoc:springdoc-openapi-starter-common" }
+springdoc-openapi-starter-webmvc-api = { module = "org.springdoc:springdoc-openapi-starter-webmvc-api" }
+
+# junit modules
+junit-bom =  { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }

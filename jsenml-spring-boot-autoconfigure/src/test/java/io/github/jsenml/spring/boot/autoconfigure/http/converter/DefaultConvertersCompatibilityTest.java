@@ -20,9 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
-import io.github.jsenml.cbor.SenmlCborCodec;
+import io.github.jsenml.cbor.SenmlCbor;
 import io.github.jsenml.json.SenmlJson;
-import io.github.jsenml.json.SenmlJsonCodec;
 import io.github.jsenml.spring.boot.autoconfigure.jackson.SenmlJacksonAutoConfiguration;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -53,9 +52,9 @@ class DefaultConvertersCompatibilityTest {
   private static final byte[] GREETING_JSON =
       "{\"text\":\"hello\"}".getBytes(StandardCharsets.UTF_8);
 
-  private static final MediaType SENML_JSON = MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE);
+  private static final MediaType SENML_JSON = MediaType.parseMediaType(SenmlJson.MEDIA_TYPE);
 
-  private static final MediaType SENML_CBOR = MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE);
+  private static final MediaType SENML_CBOR = MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE);
 
   private static final SenmlPack PACK =
       SenmlPack.of(SenmlRecord.builder().name("urn:dev:ow:10e2073a01080063").value(23.1).build());

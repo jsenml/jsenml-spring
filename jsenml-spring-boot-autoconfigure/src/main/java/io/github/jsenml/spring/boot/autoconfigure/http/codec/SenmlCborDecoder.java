@@ -16,7 +16,7 @@
 
 package io.github.jsenml.spring.boot.autoconfigure.http.codec;
 
-import io.github.jsenml.cbor.SenmlCborCodec;
+import io.github.jsenml.cbor.SenmlCbor;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.ResolvableType;
@@ -40,7 +40,7 @@ public class SenmlCborDecoder extends JacksonCborDecoder {
    * @param mapper the mapper to use, which has to know SenML
    */
   public SenmlCborDecoder(CBORMapper mapper) {
-    super(mapper, MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE));
+    super(mapper, MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE));
   }
 
   /**

@@ -3,8 +3,8 @@ package com.example.webmvc
 import io.github.jsenml.SenmlPack
 import io.github.jsenml.SenmlRecord
 import io.github.jsenml.SenmlViolationException
-import io.github.jsenml.cbor.SenmlCborCodec
-import io.github.jsenml.json.SenmlJsonCodec
+import io.github.jsenml.cbor.SenmlCbor
+import io.github.jsenml.json.SenmlJson
 import io.swagger.v3.oas.annotations.Hidden
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.SpringBootApplication
@@ -59,16 +59,16 @@ class SenmlController(private val store: SenmlStore) {
 
   private val log = LoggerFactory.getLogger(javaClass)
 
-  @PostMapping(consumes = [SenmlJsonCodec.MEDIA_TYPE])
+  @PostMapping(consumes = [SenmlJson.MEDIA_TYPE])
   @ResponseStatus(HttpStatus.NO_CONTENT)
   fun addJson(@RequestBody pack: SenmlPack) = add(pack, "JSON")
 
-  @PostMapping(consumes = [SenmlCborCodec.MEDIA_TYPE])
+  @PostMapping(consumes = [SenmlCbor.MEDIA_TYPE])
   @ResponseStatus(HttpStatus.NO_CONTENT)
   fun addCbor(@RequestBody pack: SenmlPack) = add(pack, "CBOR")
 
   @GetMapping(
-      produces = [SenmlJsonCodec.MEDIA_TYPE, SenmlCborCodec.MEDIA_TYPE],
+      produces = [SenmlJson.MEDIA_TYPE, SenmlCbor.MEDIA_TYPE],
   )
   fun all(): SenmlPack {
     val pack = store.all()

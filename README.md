@@ -124,7 +124,7 @@ Maven:
 ## Use packs in controllers
 
 ```java
-@PostMapping(path = "/packs", consumes = SenmlJsonCodec.MEDIA_TYPE)
+@PostMapping(path = "/packs", consumes = SenmlJson.MEDIA_TYPE)
 void add(@RequestBody SenmlPack pack) {
     store.add(pack.resolve());
 }

@@ -48,13 +48,13 @@ It does not manage Spring Boot, whose versions stay the ones of your application
 @RequestMapping("/packs")
 class PackController {
 
-    @PostMapping(consumes = SenmlJsonCodec.MEDIA_TYPE)
+    @PostMapping(consumes = SenmlJson.MEDIA_TYPE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void add(@RequestBody SenmlPack pack) {
         store.add(pack.resolve());
     }
 
-    @GetMapping(produces = {SenmlJsonCodec.MEDIA_TYPE, SenmlCborCodec.MEDIA_TYPE})
+    @GetMapping(produces = {SenmlJson.MEDIA_TYPE, SenmlCbor.MEDIA_TYPE})
     SenmlPack all() {
         return store.all();
     }

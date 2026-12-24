@@ -22,10 +22,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
 import io.github.jsenml.cbor.SenmlCbor;
-import io.github.jsenml.cbor.SenmlCborCodec;
 import io.github.jsenml.cbor.jackson.SenmlCborJacksonModule;
 import io.github.jsenml.json.SenmlJson;
-import io.github.jsenml.json.SenmlJsonCodec;
 import io.github.jsenml.json.jackson.SenmlJsonJacksonModule;
 import java.util.List;
 import java.util.Objects;
@@ -46,9 +44,9 @@ import tools.jackson.dataformat.cbor.CBORMapper;
 
 class SenmlCodecsTest {
 
-  private static final MimeType SENML_JSON = MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE);
+  private static final MimeType SENML_JSON = MediaType.parseMediaType(SenmlJson.MEDIA_TYPE);
 
-  private static final MimeType SENML_CBOR = MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE);
+  private static final MimeType SENML_CBOR = MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE);
 
   private static final SenmlRecord RECORD =
       SenmlRecord.builder().name("urn:dev:ow:10e2073a01080063").unit("Cel").value(23.1).build();

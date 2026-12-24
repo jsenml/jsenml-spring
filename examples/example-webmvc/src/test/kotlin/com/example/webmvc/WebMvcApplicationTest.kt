@@ -1,8 +1,8 @@
 package com.example.webmvc
 
-import io.github.jsenml.cbor.SenmlCborCodec
+import io.github.jsenml.cbor.SenmlCbor
 import io.github.jsenml.cbor.jackson.JacksonSenmlCborCodec
-import io.github.jsenml.json.SenmlJsonCodec
+import io.github.jsenml.json.SenmlJson
 import io.github.jsenml.SenmlPack
 import io.github.jsenml.SenmlRecord
 import kotlin.test.assertEquals
@@ -37,10 +37,10 @@ class WebMvcApplicationTest(@Autowired context: WebApplicationContext) {
             )
 
     post(
-        SenmlJsonCodec.MEDIA_TYPE,
+        SenmlJson.MEDIA_TYPE,
         """[{"bn":"urn:dev:example:","bt":1700000000,"n":"temp","u":"Cel","v":21.5}]""",
     )
-    post(SenmlCborCodec.MEDIA_TYPE, cbor)
+    post(SenmlCbor.MEDIA_TYPE, cbor)
 
     client
         .get()
@@ -64,7 +64,7 @@ class WebMvcApplicationTest(@Autowired context: WebApplicationContext) {
 
   @Test
   fun `given stored pack when getting it as cbor then returns its records`() {
-    post(SenmlJsonCodec.MEDIA_TYPE, """[{"n":"urn:dev:example:temp","t":1700000000,"v":21.5}]""")
+    post(SenmlJson.MEDIA_TYPE, """[{"n":"urn:dev:example:temp","t":1700000000,"v":21.5}]""")
     val expected = SenmlPack.of(
       SenmlRecord.builder()
           .name("urn:dev:example:temp")
@@ -73,12 +73,12 @@ class WebMvcApplicationTest(@Autowired context: WebApplicationContext) {
           .build(),
     )
 
-    assertEquals(expected, JacksonSenmlCborCodec().decode(get(SenmlCborCodec.MEDIA_TYPE)))
+    assertEquals(expected, JacksonSenmlCborCodec().decode(get(SenmlCbor.MEDIA_TYPE)))
   }
 
   @Test
   fun `given stored pack when deleting then get returns no records`() {
-    post(SenmlJsonCodec.MEDIA_TYPE, """[{"n":"urn:dev:example:temp","t":1700000000,"v":21.5}]""")
+    post(SenmlJson.MEDIA_TYPE, """[{"n":"urn:dev:example:temp","t":1700000000,"v":21.5}]""")
 
     client.delete().uri("/packs").exchange().expectStatus().isNoContent()
 
@@ -170,6 +170,6 @@ class WebMvcApplicationTest(@Autowired context: WebApplicationContext) {
   }
 
   companion object {
-    private val SENML_JSON = MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE)
+    private val SENML_JSON = MediaType.parseMediaType(SenmlJson.MEDIA_TYPE)
   }
 }

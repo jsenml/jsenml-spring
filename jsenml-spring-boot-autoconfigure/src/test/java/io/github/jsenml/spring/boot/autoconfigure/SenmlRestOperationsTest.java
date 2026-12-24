@@ -24,9 +24,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
 import io.github.jsenml.cbor.SenmlCbor;
-import io.github.jsenml.cbor.SenmlCborCodec;
 import io.github.jsenml.json.SenmlJson;
-import io.github.jsenml.json.SenmlJsonCodec;
 import io.github.jsenml.spring.boot.autoconfigure.http.converter.SenmlHttpMessageConvertersAutoConfiguration;
 import io.github.jsenml.spring.boot.autoconfigure.jackson.SenmlJacksonAutoConfiguration;
 import org.junit.jupiter.api.Test;
@@ -49,8 +47,8 @@ import org.springframework.web.client.RestTemplate;
 @SuppressWarnings("removal")
 class SenmlRestOperationsTest {
 
-  private static final MediaType SENML_JSON = MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE);
-  private static final MediaType SENML_CBOR = MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE);
+  private static final MediaType SENML_JSON = MediaType.parseMediaType(SenmlJson.MEDIA_TYPE);
+  private static final MediaType SENML_CBOR = MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE);
 
   private static final SenmlPack PACK =
       SenmlPack.of(
