@@ -24,28 +24,31 @@ import io.github.jsenml.SenmlViolation;
 
 /**
  * Jackson mix-in of {@link SenmlViolation}, so that it is serialized and deserialized as an object
- * with {@code recordIndex} and {@code reason} properties, e.g. {@code {"recordIndex":0,
- * "reason":"more than one value field"}}.
+ * with {@code recordIndex}, {@code code} and {@code message} properties, e.g. {@code
+ * {"recordIndex":0,"code":"multiple_value_fields","message":"more than one value field"}}.
  *
  * <p>Spring Boot's mappers get it registered by {@link SenmlJsonMapperBuilderCustomizer} and {@link
  * SenmlCborMapperBuilderCustomizer}. To use it with another mapper, register it with {@code
  * addMixIn(SenmlViolation.class, SenmlViolationMixIn.class)}.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({"recordIndex", "reason"})
+@JsonPropertyOrder({"recordIndex", "code", "message"})
 public interface SenmlViolationMixIn {
 
   /**
-   * Mirrors {@link SenmlViolation#from(int, String)}, marking it as the creator.
+   * Mirrors {@link SenmlViolation#from(int, String, String)}, marking it as the creator.
    *
    * @param recordIndex zero-based index of the offending record within the pack
-   * @param reason human-readable description of the rule the record breaks
+   * @param code stable identifier of the rule the record breaks
+   * @param message human-readable description of the rule the record breaks
    * @return new violation
    */
   @JsonCreator
   static SenmlViolation from(
-      @JsonProperty("recordIndex") int recordIndex, @JsonProperty("reason") String reason) {
-    return SenmlViolation.from(recordIndex, reason);
+      @JsonProperty("recordIndex") int recordIndex,
+      @JsonProperty("code") String code,
+      @JsonProperty("message") String message) {
+    return SenmlViolation.from(recordIndex, code, message);
   }
 
   /**
@@ -57,10 +60,18 @@ public interface SenmlViolationMixIn {
   int getRecordIndex();
 
   /**
-   * Mirrors {@link SenmlViolation#getReason()}, naming its property explicitly.
+   * Mirrors {@link SenmlViolation#getCode()}, naming its property explicitly.
+   *
+   * @return stable identifier of the rule the record breaks
+   */
+  @JsonProperty("code")
+  String getCode();
+
+  /**
+   * Mirrors {@link SenmlViolation#getMessage()}, naming its property explicitly.
    *
    * @return human-readable description of the rule the record breaks
    */
-  @JsonProperty("reason")
-  String getReason();
+  @JsonProperty("message")
+  String getMessage();
 }

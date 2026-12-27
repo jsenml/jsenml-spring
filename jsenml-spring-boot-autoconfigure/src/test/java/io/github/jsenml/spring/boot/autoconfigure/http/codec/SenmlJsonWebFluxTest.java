@@ -21,7 +21,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
 import io.github.jsenml.json.SenmlJson;
-import io.github.jsenml.json.SenmlJsonCodec;
 import io.github.jsenml.spring.boot.autoconfigure.SenmlPackController;
 import io.github.jsenml.spring.boot.autoconfigure.jackson.SenmlJacksonAutoConfiguration;
 import org.junit.jupiter.api.Test;
@@ -60,7 +59,7 @@ class SenmlJsonWebFluxTest {
   }
 
   private void assertEcho(ApplicationContext context) {
-    MediaType type = MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE);
+    MediaType type = MediaType.parseMediaType(SenmlJson.MEDIA_TYPE);
     byte[] body = SenmlJson.toJsonBytes(PACK);
 
     byte[] response =

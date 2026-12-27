@@ -48,13 +48,13 @@ It does not manage Spring Boot, whose versions stay the ones of your application
 @RequestMapping("/packs")
 class PackController {
 
-    @PostMapping(consumes = SenmlJsonCodec.MEDIA_TYPE)
+    @PostMapping(consumes = SenmlJson.MEDIA_TYPE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void add(@RequestBody SenmlPack pack) {
         store.add(pack.resolve());
     }
 
-    @GetMapping(produces = {SenmlJsonCodec.MEDIA_TYPE, SenmlCborCodec.MEDIA_TYPE})
+    @GetMapping(produces = {SenmlJson.MEDIA_TYPE, SenmlCbor.MEDIA_TYPE})
     SenmlPack all() {
         return store.all();
     }
@@ -76,7 +76,7 @@ replace it:
 - `SenmlGsonBuilderCustomizer`.
 
 The Jackson customizers also register `SenmlViolationMixIn`, so a `SenmlViolation` is written and read as
-`{"recordIndex":0,"reason":"..."}`. `SenmlViolationException.getViolations()` can be put in a response body as is, e.g.
+`{"recordIndex":0,"code":"...","message":"..."}`. `SenmlViolationException.getViolations()` can be put in a response body as is, e.g.
 in a `ProblemDetail` property. For another mapper, register it with
 `addMixIn(SenmlViolation.class, SenmlViolationMixIn.class)`.
 

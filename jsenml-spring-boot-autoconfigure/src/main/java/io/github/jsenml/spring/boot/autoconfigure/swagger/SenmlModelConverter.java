@@ -95,10 +95,7 @@ public class SenmlModelConverter implements ModelConverter {
     properties.put(SenmlTextFormat.BOOLEAN_VALUE, typed("boolean", "Boolean Value"));
     properties.put(SenmlTextFormat.DATA_VALUE, typed("string", "Data Value, base64url-encoded"));
     properties.put(SenmlTextFormat.SUM, typed("number", "Sum"));
-    return typed(
-            "object",
-            "SenML Record, see RFC 8428, Section 4. Fields not defined by RFC 8428 are extensions.")
-        .properties(properties);
+    return typed("object", "SenML Record, see RFC 8428, Section 4.").properties(properties);
   }
 
   private Schema<?> packSchema() {

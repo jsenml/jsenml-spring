@@ -18,7 +18,7 @@ package io.github.jsenml.spring.boot.autoconfigure.http.converter;
 
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
-import io.github.jsenml.json.SenmlJsonCodec;
+import io.github.jsenml.json.SenmlJson;
 import io.github.jsenml.json.jackson.SenmlJsonJacksonModule;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -44,7 +44,7 @@ public class SenmlJsonHttpMessageConverter extends AbstractJacksonHttpMessageCon
    * @param mapper the mapper to read and write SenML JSON with
    */
   public SenmlJsonHttpMessageConverter(JsonMapper mapper) {
-    super(mapper, MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE));
+    super(mapper, MediaType.parseMediaType(SenmlJson.MEDIA_TYPE));
   }
 
   /**

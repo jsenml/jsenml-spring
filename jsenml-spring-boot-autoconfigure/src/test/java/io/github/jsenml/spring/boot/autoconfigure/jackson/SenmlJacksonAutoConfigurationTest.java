@@ -78,8 +78,11 @@ class SenmlJacksonAutoConfigurationTest {
     void givenJacksonOnClasspath_whenContextStarts_thenJsonMapperUsesViolationMixIn() {
       contextRunner.run(context -> {
         JsonMapper mapper = context.getBean(JsonMapper.class);
-        SenmlViolation violation = SenmlViolation.from(2, "more than one value field");
-        String json = "{\"recordIndex\":2,\"reason\":\"more than one value field\"}";
+        SenmlViolation violation =
+            SenmlViolation.from(2, "multiple_value_fields", "more than one value field");
+        String json =
+            "{\"recordIndex\":2,\"code\":\"multiple_value_fields\","
+                + "\"message\":\"more than one value field\"}";
 
         assertThat(mapper.writeValueAsString(violation)).isEqualTo(json);
         assertThat(mapper.readValue(json, SenmlViolation.class)).isEqualTo(violation);
@@ -165,7 +168,8 @@ class SenmlJacksonAutoConfigurationTest {
     void givenJacksonCborOnClasspath_whenContextStarts_thenCborMapperUsesViolationMixIn() {
       contextRunner.run(context -> {
         CBORMapper mapper = context.getBean(CBORMapper.class);
-        SenmlViolation violation = SenmlViolation.from(2, "more than one value field");
+        SenmlViolation violation =
+            SenmlViolation.from(2, "multiple_value_fields", "more than one value field");
 
         byte[] cbor = mapper.writeValueAsBytes(violation);
 

@@ -177,8 +177,8 @@ class RabbitApplicationTest(
       )
 
   private companion object {
-    const val JSON = SenmlJsonCodec.MEDIA_TYPE
-    const val CBOR = SenmlCborCodec.MEDIA_TYPE
+    const val JSON = SenmlJson.MEDIA_TYPE
+    const val CBOR = SenmlCbor.MEDIA_TYPE
     val TIMEOUT: Duration = Duration.ofSeconds(15)
   }
 }

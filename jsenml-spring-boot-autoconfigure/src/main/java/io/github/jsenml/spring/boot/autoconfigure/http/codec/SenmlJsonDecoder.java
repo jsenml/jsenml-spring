@@ -16,7 +16,7 @@
 
 package io.github.jsenml.spring.boot.autoconfigure.http.codec;
 
-import io.github.jsenml.json.SenmlJsonCodec;
+import io.github.jsenml.json.SenmlJson;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.ResolvableType;
@@ -40,7 +40,7 @@ public class SenmlJsonDecoder extends JacksonJsonDecoder {
    * @param mapper the mapper to use, which has to know SenML
    */
   public SenmlJsonDecoder(JsonMapper mapper) {
-    super(mapper, MediaType.parseMediaType(SenmlJsonCodec.MEDIA_TYPE));
+    super(mapper, MediaType.parseMediaType(SenmlJson.MEDIA_TYPE));
   }
 
   /**

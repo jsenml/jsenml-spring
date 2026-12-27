@@ -18,7 +18,7 @@ package io.github.jsenml.spring.boot.autoconfigure.http.converter;
 
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
-import io.github.jsenml.cbor.SenmlCborCodec;
+import io.github.jsenml.cbor.SenmlCbor;
 import io.github.jsenml.cbor.jackson.SenmlCborJacksonModule;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -44,7 +44,7 @@ public class SenmlCborHttpMessageConverter extends AbstractJacksonHttpMessageCon
    * @param mapper the mapper to read and write SenML CBOR with
    */
   public SenmlCborHttpMessageConverter(CBORMapper mapper) {
-    super(mapper, MediaType.parseMediaType(SenmlCborCodec.MEDIA_TYPE));
+    super(mapper, MediaType.parseMediaType(SenmlCbor.MEDIA_TYPE));
   }
 
   /**

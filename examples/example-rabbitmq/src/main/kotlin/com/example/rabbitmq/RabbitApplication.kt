@@ -134,8 +134,8 @@ class MeasurementPublisher(
   fun publish(pack: SenmlPack, contentType: String) {
     val payload =
         when (contentType) {
-          SenmlCborCodec.MEDIA_TYPE -> cbor.encode(pack)
-          SenmlJsonCodec.MEDIA_TYPE -> json.encodeToBytes(pack)
+          SenmlCbor.MEDIA_TYPE -> cbor.encode(pack)
+          SenmlJson.MEDIA_TYPE -> json.encodeToBytes(pack)
           else -> throw IllegalArgumentException("Unsupported content type: $contentType")
         }
     val message = MessageBuilder.withBody(payload).setContentType(contentType).build()
@@ -158,8 +158,8 @@ class MeasurementScheduler(private val publisher: MeasurementPublisher) {
   @Scheduled(fixedRate = 5, timeUnit = TimeUnit.SECONDS)
   fun publish() {
     val contentType =
-        if (counter.getAndIncrement() % 2 == 0) SenmlJsonCodec.MEDIA_TYPE
-        else SenmlCborCodec.MEDIA_TYPE
+        if (counter.getAndIncrement() % 2 == 0) SenmlJson.MEDIA_TYPE
+        else SenmlCbor.MEDIA_TYPE
     val pack =
         SenmlPack.of(
             SenmlRecord.builder()
@@ -245,7 +245,7 @@ class MeasurementListener(
   @RabbitListener(queues = [Topology.QUEUE])
   fun onPack(message: Message) {
     val pack =
-        if (message.messageProperties.contentType == SenmlCborCodec.MEDIA_TYPE) {
+        if (message.messageProperties.contentType == SenmlCbor.MEDIA_TYPE) {
           cbor.decode(message.body)
         } else {
           json.decode(message.body)
